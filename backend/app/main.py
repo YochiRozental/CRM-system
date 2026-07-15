@@ -3,7 +3,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, health, leads
+from app.api.routes import auth, customers, health, leads, organizations, properties, relationships
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -31,6 +31,10 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(leads.router)
+app.include_router(customers.router)
+app.include_router(organizations.router)
+app.include_router(properties.router)
+app.include_router(relationships.router)
 
 
 @app.get("/")

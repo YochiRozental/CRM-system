@@ -8,6 +8,12 @@ import DashboardPage from "./pages/DashboardPage";
 import LeadsListPage from "./pages/LeadsListPage";
 import LeadCreatePage from "./pages/LeadCreatePage";
 import LeadDetailPage from "./pages/LeadDetailPage";
+import CustomersListPage from "./pages/CustomersListPage";
+import CustomerDetailPage from "./pages/CustomerDetailPage";
+import OrganizationsListPage from "./pages/OrganizationsListPage";
+import OrganizationDetailPage from "./pages/OrganizationDetailPage";
+import PropertiesListPage from "./pages/PropertiesListPage";
+import PropertyDetailPage from "./pages/PropertyDetailPage";
 
 export default function App() {
   return (
@@ -21,6 +27,12 @@ export default function App() {
             <Route path="/leads" element={<LeadsListPage />} />
             <Route path="/leads/new" element={<LeadCreatePage />} />
             <Route path="/leads/:leadId" element={<LeadDetailPage />} />
+            <Route path="/customers" element={<CustomersListPage />} />
+            <Route path="/customers/:partyId" element={<CustomerDetailPage />} />
+            <Route path="/organizations" element={<OrganizationsListPage />} />
+            <Route path="/organizations/:partyId" element={<OrganizationDetailPage />} />
+            <Route path="/properties" element={<PropertiesListPage />} />
+            <Route path="/properties/:propertyId" element={<PropertyDetailPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

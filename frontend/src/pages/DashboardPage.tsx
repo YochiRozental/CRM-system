@@ -57,9 +57,20 @@ export default function DashboardPage() {
           <Typography variant="h6" sx={{ mb: 2 }}>
             מודולים
           </Typography>
-          <Button variant="contained" onClick={() => navigate("/leads")}>
-            לידים
-          </Button>
+          <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
+            <Button variant="contained" onClick={() => navigate("/leads")}>
+              לידים
+            </Button>
+            <Button variant="contained" onClick={() => navigate("/customers")}>
+              לקוחות
+            </Button>
+            <Button variant="contained" onClick={() => navigate("/organizations")}>
+              ארגונים
+            </Button>
+            <Button variant="contained" onClick={() => navigate("/properties")}>
+              נכסים
+            </Button>
+          </Stack>
         </Paper>
 
         <Paper sx={{ p: 3, mb: 3 }}>
@@ -96,8 +107,8 @@ export default function DashboardPage() {
 
         <Paper sx={{ p: 3, mt: 3 }} variant="outlined">
           <Typography variant="body2" color="text.secondary">
-            שאר מודולי ה-CRM (לקוחות/ארגונים/נכסים ברמת מסך, פרויקטים,
-            כספים ועוד) עדיין לא נבנו בשלב זה.
+            מודולי Projects, Finance, Documents, AI Agents ואינטגרציות
+            (WhatsApp/Calendar/חתימות) עדיין לא נבנו.
           </Typography>
         </Paper>
       </Container>
