@@ -54,6 +54,15 @@ export default function DashboardPage() {
 
       <Container sx={{ mt: 4 }}>
         <Paper sx={{ p: 3, mb: 3 }}>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            מודולים
+          </Typography>
+          <Button variant="contained" onClick={() => navigate("/leads")}>
+            לידים
+          </Button>
+        </Paper>
+
+        <Paper sx={{ p: 3, mb: 3 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>
             סטטוס מערכת
           </Typography>
@@ -87,8 +96,8 @@ export default function DashboardPage() {
 
         <Paper sx={{ p: 3, mt: 3 }} variant="outlined">
           <Typography variant="body2" color="text.secondary">
-            מסכי הלידים ושאר מודולי ה-CRM עדיין לא נבנו בשלב זה — זוהי תשתית
-            בלבד (Authentication, הרשאות, וחיבור ל-API).
+            שאר מודולי ה-CRM (לקוחות/ארגונים/נכסים ברמת מסך, פרויקטים,
+            כספים ועוד) עדיין לא נבנו בשלב זה.
           </Typography>
         </Paper>
       </Container>
