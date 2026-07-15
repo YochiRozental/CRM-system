@@ -1,0 +1,36 @@
+"""Import every model here so that `Base.metadata` (used by Alembic
+autogenerate and by tests that create tables directly) always sees the
+full schema, regardless of which module happens to be imported first."""
+from app.models.audit import AuditEvent
+from app.models.lead import Campaign, Lead
+from app.models.party import (
+    CustomerProfile,
+    Organization,
+    Party,
+    PartyRelationship,
+    PartyRole,
+    Person,
+)
+from app.models.property import PartyPropertyLink, Property
+from app.models.timeline import Task, TimelineEvent
+from app.models.user import Permission, Role, RolePermission, User
+
+__all__ = [
+    "AuditEvent",
+    "Campaign",
+    "Lead",
+    "CustomerProfile",
+    "Organization",
+    "Party",
+    "PartyRelationship",
+    "PartyRole",
+    "Person",
+    "PartyPropertyLink",
+    "Property",
+    "Task",
+    "TimelineEvent",
+    "Permission",
+    "Role",
+    "RolePermission",
+    "User",
+]
