@@ -36,6 +36,10 @@ DEFAULT_PERMISSIONS: list[tuple[str, str]] = [
     ("projects", "create"),
     ("projects", "update"),
     ("projects", "archive"),
+    ("meetings", "read"),
+    ("meetings", "create"),
+    ("meetings", "update"),
+    ("meetings", "archive"),
     ("tasks", "read"),
     ("tasks", "create"),
     ("tasks", "update"),
@@ -53,6 +57,7 @@ DEFAULT_ROLES: dict[str, list[tuple[str, str]] | str] = {
         ("organizations", "read"), ("organizations", "create"), ("organizations", "update"),
         ("properties", "read"), ("properties", "create"), ("properties", "update"), ("properties", "archive"),
         ("projects", "read"), ("projects", "create"), ("projects", "update"), ("projects", "archive"),
+        ("meetings", "read"), ("meetings", "create"), ("meetings", "update"), ("meetings", "archive"),
         ("tasks", "read"), ("tasks", "create"), ("tasks", "update"),
         ("timeline", "read"),
     ],
@@ -61,12 +66,13 @@ DEFAULT_ROLES: dict[str, list[tuple[str, str]] | str] = {
         ("parties", "read"), ("parties", "create"), ("parties", "update"),
         ("organizations", "read"),
         ("projects", "read"), ("projects", "create"),
+        ("meetings", "read"), ("meetings", "create"), ("meetings", "update"),
         ("tasks", "read"), ("tasks", "create"), ("tasks", "update"),
         ("timeline", "read"),
     ],
     "read_only": [
         ("leads", "read"), ("parties", "read"), ("organizations", "read"),
-        ("properties", "read"), ("projects", "read"), ("tasks", "read"), ("timeline", "read"),
+        ("properties", "read"), ("projects", "read"), ("meetings", "read"), ("tasks", "read"), ("timeline", "read"),
     ],
 }
 

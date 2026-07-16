@@ -5,9 +5,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
     auth,
+    calendar,
     customers,
     health,
     leads,
+    meetings,
     organizations,
     parties,
     projects,
@@ -54,6 +56,8 @@ app.include_router(relationships.router)
 app.include_router(tasks.router)
 app.include_router(task_templates.router)
 app.include_router(timeline.router)
+app.include_router(meetings.router)
+app.include_router(calendar.router)
 app.include_router(users.router)
 
 

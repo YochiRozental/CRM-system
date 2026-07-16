@@ -31,3 +31,15 @@ class TaskRepository(BaseRepository[Task]):
             stmt = stmt.where(Task.assigned_user_id == assigned_user_id)
         stmt = stmt.order_by(Task.created_at.desc())
         return list(self.db.execute(stmt).scalars().all())
+
+    def list_with_due_date_in_range(self, *, start_date, end_date, assigned_user_id=None) -> list[Task]:
+        stmt = select(Task).where(
+            Task.archived_at.is_(None),
+            Task.due_date.is_not(None),
+            Task.due_date >= start_date,
+            Task.due_date <= end_date,
+        )
+        if assigned_user_id:
+            stmt = stmt.where(Task.assigned_user_id == assigned_user_id)
+        stmt = stmt.order_by(Task.due_date.asc())
+        return list(self.db.execute(stmt).scalars().all())

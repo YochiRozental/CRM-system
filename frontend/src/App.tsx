@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { rtlCache } from "./theme";
 import { theme } from "./theme";
 import LoginPage from "./pages/LoginPage";
-import DashboardPage from "./pages/DashboardPage";
+import WorkBoardPage from "./pages/WorkBoardPage";
 import LeadsListPage from "./pages/LeadsListPage";
 import LeadCreatePage from "./pages/LeadCreatePage";
 import LeadDetailPage from "./pages/LeadDetailPage";
@@ -27,7 +27,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/" element={<DashboardPage />} />
+            <Route path="/" element={<WorkBoardPage />} />
             <Route path="/leads" element={<LeadsListPage />} />
             <Route path="/leads/new" element={<LeadCreatePage />} />
             <Route path="/leads/:leadId" element={<LeadDetailPage />} />
