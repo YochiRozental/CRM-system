@@ -20,10 +20,13 @@ import {
   List,
   ListItem,
   ListItemText,
+  TextField,
 } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   getProject,
+  updateProject,
   updateProjectStatus,
   linkProjectToProperty,
   listPropertiesForProject,
@@ -33,6 +36,7 @@ import {
   type ProjectPropertyLinkItem,
 } from "../api/mod003";
 import { listProperties, type PropertyRead } from "../api/mod002";
+import { applyTaskTemplate, listTaskTemplates, type TaskTemplateRead } from "../api/taskTemplates";
 import TasksPanel from "../components/TasksPanel";
 import NotesPanel from "../components/NotesPanel";
 
@@ -45,6 +49,15 @@ export default function ProjectDetailPage() {
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const [allProperties, setAllProperties] = useState<PropertyRead[]>([]);
   const [selectedPropertyId, setSelectedPropertyId] = useState("");
+
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [allTemplates, setAllTemplates] = useState<TaskTemplateRead[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [tasksRefreshKey, setTasksRefreshKey] = useState(0);
 
   const load = useCallback(() => {
     if (!projectId) return;
@@ -64,6 +77,20 @@ export default function ProjectDetailPage() {
     load();
   }
 
+  function openEditDialog() {
+    if (!project) return;
+    setEditName(project.name);
+    setEditDescription(project.description ?? "");
+    setEditDialogOpen(true);
+  }
+
+  async function handleSaveEdit() {
+    if (!projectId || !editName.trim()) return;
+    await updateProject(projectId, { name: editName.trim(), description: editDescription || undefined });
+    setEditDialogOpen(false);
+    load();
+  }
+
   async function openLinkDialog() {
     setSelectedPropertyId("");
     const props = await listProperties();
@@ -76,6 +103,20 @@ export default function ProjectDetailPage() {
     await linkProjectToProperty(projectId, selectedPropertyId);
     setLinkDialogOpen(false);
     load();
+  }
+
+  async function openTemplateDialog() {
+    setSelectedTemplateId("");
+    const templates = await listTaskTemplates();
+    setAllTemplates(templates);
+    setTemplateDialogOpen(true);
+  }
+
+  async function handleApplyTemplate() {
+    if (!projectId || !selectedTemplateId) return;
+    await applyTaskTemplate(selectedTemplateId, projectId);
+    setTemplateDialogOpen(false);
+    setTasksRefreshKey((k) => k + 1);
   }
 
   return (
@@ -116,6 +157,9 @@ export default function ProjectDetailPage() {
                     </Typography>
                   )}
                 </Box>
+                <IconButton size="small" onClick={openEditDialog}>
+                  <EditIcon fontSize="small" />
+                </IconButton>
               </Stack>
 
               <Divider sx={{ my: 2 }} />
@@ -164,7 +208,13 @@ export default function ProjectDetailPage() {
             </Paper>
 
             <Paper sx={{ p: 3, mb: 3 }}>
+              <Stack direction="row" sx={{ justifyContent: "flex-end", mb: 1 }}>
+                <Button size="small" variant="outlined" onClick={openTemplateDialog}>
+                  החל תבנית משימות
+                </Button>
+              </Stack>
               <TasksPanel
+                key={tasksRefreshKey}
                 context={{ project_id: project.id, party_id: project.party_id }}
                 primaryContextType="project"
               />
@@ -200,6 +250,60 @@ export default function ProjectDetailPage() {
           <Button onClick={() => setLinkDialogOpen(false)}>ביטול</Button>
           <Button variant="contained" onClick={handleLinkProperty} disabled={!selectedPropertyId}>
             שייך
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>עריכת פרויקט</DialogTitle>
+        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <TextField label="שם הפרויקט" value={editName} onChange={(e) => setEditName(e.target.value)} fullWidth />
+          <TextField
+            label="תיאור"
+            value={editDescription}
+            onChange={(e) => setEditDescription(e.target.value)}
+            fullWidth
+            multiline
+            rows={2}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditDialogOpen(false)}>ביטול</Button>
+          <Button variant="contained" onClick={handleSaveEdit} disabled={!editName.trim()}>
+            שמור
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={templateDialogOpen} onClose={() => setTemplateDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>החלת תבנית משימות</DialogTitle>
+        <DialogContent sx={{ pt: 1 }}>
+          {allTemplates.length === 0 ? (
+            <Typography color="text.secondary">
+              אין עדיין תבניות. ניתן ליצור תבנית חדשה במסך "תבניות משימות".
+            </Typography>
+          ) : (
+            <Select
+              fullWidth
+              displayEmpty
+              value={selectedTemplateId}
+              onChange={(e) => setSelectedTemplateId(e.target.value)}
+            >
+              <MenuItem value="">
+                <em>בחר תבנית...</em>
+              </MenuItem>
+              {allTemplates.map((t) => (
+                <MenuItem key={t.id} value={t.id}>
+                  {t.name} ({t.items.length} משימות)
+                </MenuItem>
+              ))}
+            </Select>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setTemplateDialogOpen(false)}>ביטול</Button>
+          <Button variant="contained" onClick={handleApplyTemplate} disabled={!selectedTemplateId}>
+            החל תבנית
           </Button>
         </DialogActions>
       </Dialog>

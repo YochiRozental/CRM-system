@@ -8,7 +8,7 @@ from app.models.project import Project
 from app.models.timeline import TimelineEvent
 from app.models.user import User
 from app.repositories.project_repository import ProjectRepository
-from app.schemas.project import ProjectCreateRequest, ProjectRead
+from app.schemas.project import ProjectCreateRequest, ProjectRead, ProjectUpdateRequest
 from app.services.party_service import to_party_read
 from app.utils.enums import ActorType, AuditAction, ProjectStatus, PrimaryContextType
 
@@ -71,6 +71,45 @@ def get_project(db: Session, project_id: uuid.UUID) -> ProjectRead:
     project = repo.get(project_id)
     if project is None:
         raise ProjectNotFoundError(f"Project {project_id} not found")
+    return _to_project_read(db, project)
+
+
+def update_project(
+    db: Session, project_id: uuid.UUID, request: ProjectUpdateRequest, current_user: User
+) -> ProjectRead:
+    repo = ProjectRepository(db)
+    project = repo.get(project_id)
+    if project is None:
+        raise ProjectNotFoundError(f"Project {project_id} not found")
+
+    changes_before: dict = {}
+    changes_after: dict = {}
+
+    if request.name is not None and request.name != project.name:
+        changes_before["name"] = project.name
+        project.name = request.name
+        changes_after["name"] = request.name
+
+    if request.description is not None and request.description != project.description:
+        changes_before["description"] = project.description
+        project.description = request.description
+        changes_after["description"] = request.description
+
+    db.flush()
+
+    if changes_after:
+        record_event(
+            db,
+            entity_type="project",
+            entity_id=project.id,
+            action=AuditAction.UPDATE,
+            actor_type=ActorType.USER,
+            actor_ref=str(current_user.id),
+            actor_display_name=current_user.name,
+            changes_before=changes_before,
+            changes_after=changes_after,
+        )
+    db.commit()
     return _to_project_read(db, project)
 
 

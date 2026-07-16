@@ -73,6 +73,9 @@ export default function DashboardPage() {
             <Button variant="contained" onClick={() => navigate("/projects")}>
               פרויקטים
             </Button>
+            <Button variant="outlined" onClick={() => navigate("/task-templates")}>
+              תבניות משימות
+            </Button>
           </Stack>
         </Paper>
 

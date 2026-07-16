@@ -21,11 +21,14 @@ import {
   DialogActions,
   Select,
   MenuItem,
+  TextField,
 } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   getProperty,
   getPropertyLinks,
+  updateProperty,
   PROPERTY_RELATION_LABELS,
   type PropertyRead,
   type PartyPropertyLinkReadItem,
@@ -49,6 +52,14 @@ export default function PropertyDetailPage() {
   const [allProjects, setAllProjects] = useState<ProjectRead[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
 
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editCity, setEditCity] = useState("");
+  const [editAddress, setEditAddress] = useState("");
+  const [editAuthority, setEditAuthority] = useState("");
+  const [editGush, setEditGush] = useState("");
+  const [editHelka, setEditHelka] = useState("");
+
   const load = useCallback(() => {
     if (!propertyId) return;
     getProperty(propertyId)
@@ -65,6 +76,31 @@ export default function PropertyDetailPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  function openEditDialog() {
+    if (!property) return;
+    setEditName(property.name ?? "");
+    setEditCity(property.city ?? "");
+    setEditAddress(property.address ?? "");
+    setEditAuthority(property.authority ?? "");
+    setEditGush(property.gush ?? "");
+    setEditHelka(property.helka ?? "");
+    setEditDialogOpen(true);
+  }
+
+  async function handleSaveEdit() {
+    if (!propertyId) return;
+    await updateProperty(propertyId, {
+      name: editName || undefined,
+      city: editCity || undefined,
+      address: editAddress || undefined,
+      authority: editAuthority || undefined,
+      gush: editGush || undefined,
+      helka: editHelka || undefined,
+    });
+    setEditDialogOpen(false);
+    load();
+  }
 
   async function openLinkDialog() {
     setSelectedProjectId("");
@@ -100,9 +136,14 @@ export default function PropertyDetailPage() {
         {property && (
           <>
             <Paper sx={{ p: 3, mb: 3 }}>
-              <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                {property.name ?? "נכס ללא שם"}
-              </Typography>
+              <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+                <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                  {property.name ?? "נכס ללא שם"}
+                </Typography>
+                <IconButton size="small" onClick={openEditDialog}>
+                  <EditIcon fontSize="small" />
+                </IconButton>
+              </Stack>
               <Divider sx={{ my: 2 }} />
               <Stack spacing={0.5}>
                 <Typography>גוש/חלקה: {property.gush ?? "—"} / {property.helka ?? "—"}</Typography>
@@ -181,6 +222,36 @@ export default function PropertyDetailPage() {
           <Button onClick={() => setLinkDialogOpen(false)}>ביטול</Button>
           <Button variant="contained" onClick={handleLinkProject} disabled={!selectedProjectId}>
             שייך
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>עריכת פרטי נכס</DialogTitle>
+        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <TextField label="שם הנכס" value={editName} onChange={(e) => setEditName(e.target.value)} fullWidth />
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <TextField label="גוש" value={editGush} onChange={(e) => setEditGush(e.target.value)} fullWidth />
+            <TextField label="חלקה" value={editHelka} onChange={(e) => setEditHelka(e.target.value)} fullWidth />
+          </Box>
+          <TextField label="עיר" value={editCity} onChange={(e) => setEditCity(e.target.value)} fullWidth />
+          <TextField
+            label="כתובת"
+            value={editAddress}
+            onChange={(e) => setEditAddress(e.target.value)}
+            fullWidth
+          />
+          <TextField
+            label="רשות"
+            value={editAuthority}
+            onChange={(e) => setEditAuthority(e.target.value)}
+            fullWidth
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditDialogOpen(false)}>ביטול</Button>
+          <Button variant="contained" onClick={handleSaveEdit}>
+            שמור
           </Button>
         </DialogActions>
       </Dialog>

@@ -13,6 +13,7 @@ from app.schemas.property import (
     ProjectPropertyLinkRead,
     PropertyCreateRequest,
     PropertyRead,
+    PropertyUpdateRequest,
 )
 from app.services.property_service import (
     DuplicateProjectPropertyLinkError,
@@ -24,6 +25,7 @@ from app.services.property_service import (
     link_party_to_property,
     link_project_to_property,
     list_properties,
+    update_property,
 )
 
 router = APIRouter(prefix="/api/properties", tags=["properties"])
@@ -55,6 +57,19 @@ def list_properties_endpoint(db: Session = Depends(get_db)) -> list[PropertyRead
 def get_property_endpoint(property_id: uuid.UUID, db: Session = Depends(get_db)) -> PropertyRead:
     try:
         return get_property(db, property_id)
+    except PropertyNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.patch("/{property_id}", response_model=PropertyRead)
+def update_property_endpoint(
+    property_id: uuid.UUID,
+    payload: PropertyUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("properties", "update")),
+) -> PropertyRead:
+    try:
+        return update_property(db, property_id, payload, current_user)
     except PropertyNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 

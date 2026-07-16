@@ -19,6 +19,14 @@ class ProjectStatusUpdateRequest(BaseModel):
     reason: str | None = None
 
 
+class ProjectUpdateRequest(BaseModel):
+    """Edit name/description. Status changes go through the dedicated
+    /status endpoint; party_id/lead_id/created_at are immutable."""
+
+    name: str | None = None
+    description: str | None = None
+
+
 class ProjectRead(BaseModel):
     id: uuid.UUID
     party_id: uuid.UUID

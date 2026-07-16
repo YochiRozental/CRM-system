@@ -9,9 +9,11 @@ from app.api.routes import (
     health,
     leads,
     organizations,
+    parties,
     projects,
     properties,
     relationships,
+    task_templates,
     tasks,
     timeline,
     users,
@@ -44,11 +46,13 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(leads.router)
 app.include_router(customers.router)
+app.include_router(parties.router)
 app.include_router(organizations.router)
 app.include_router(properties.router)
 app.include_router(projects.router)
 app.include_router(relationships.router)
 app.include_router(tasks.router)
+app.include_router(task_templates.router)
 app.include_router(timeline.router)
 app.include_router(users.router)
 

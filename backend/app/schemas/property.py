@@ -40,6 +40,24 @@ class PropertyRead(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PropertyUpdateRequest(BaseModel):
+    """Full edit of property fields. `created_at`/`id`/`archived_at` are
+    never exposed here - archiving goes through a dedicated action."""
+
+    name: str | None = None
+    property_type: str | None = None
+    address: str | None = None
+    city: str | None = None
+    authority: str | None = None
+    gush: str | None = None
+    helka: str | None = None
+    sub_helka: str | None = None
+    plan_number: str | None = None
+    ownership_status: str | None = None
+    planning_info: dict | None = None
+    physical_info: dict | None = None
+
+
 class PartyPropertyLinkCreateRequest(BaseModel):
     party_id: uuid.UUID
     property_id: uuid.UUID

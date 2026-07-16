@@ -6,13 +6,14 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
 from app.permissions.dependencies import require_permission
-from app.schemas.project import ProjectCreateRequest, ProjectRead, ProjectStatusUpdateRequest
+from app.schemas.project import ProjectCreateRequest, ProjectRead, ProjectStatusUpdateRequest, ProjectUpdateRequest
 from app.schemas.property import ProjectPropertyLinkRead
 from app.services.project_service import (
     ProjectNotFoundError,
     create_project,
     get_project,
     list_projects,
+    update_project,
     update_project_status,
 )
 from app.services.property_service import get_properties_for_project
@@ -48,6 +49,19 @@ def list_projects_endpoint(
 def get_project_endpoint(project_id: uuid.UUID, db: Session = Depends(get_db)) -> ProjectRead:
     try:
         return get_project(db, project_id)
+    except ProjectNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.patch("/{project_id}", response_model=ProjectRead)
+def update_project_endpoint(
+    project_id: uuid.UUID,
+    payload: ProjectUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("projects", "update")),
+) -> ProjectRead:
+    try:
+        return update_project(db, project_id, payload, current_user)
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 

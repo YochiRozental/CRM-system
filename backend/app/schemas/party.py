@@ -37,3 +37,51 @@ class PartyRead(BaseModel):
     city: str | None
 
     model_config = {"from_attributes": True}
+
+
+class PartyEditRead(BaseModel):
+    """Flat combination of party + person/organization fields, used to
+    pre-fill an edit form. Not used for lightweight list views (use
+    PartyRead there)."""
+
+    id: uuid.UUID
+    party_type: PartyType
+    phone: str | None
+    email: str | None
+    address: str | None
+    city: str | None
+    preferred_language: str | None
+    preferred_channel: str | None
+
+    first_name: str | None = None
+    last_name: str | None = None
+    national_id: str | None = None
+
+    legal_name: str | None = None
+    trade_name: str | None = None
+    company_number: str | None = None
+    org_type: str | None = None
+
+
+class PartyUpdateRequest(BaseModel):
+    """Full edit of party-owned + extension-table fields. Immutable
+    fields (id, party_type, created_at, archived_at) are never exposed
+    here - archiving/type changes go through dedicated actions."""
+
+    phone: str | None = None
+    email: str | None = None
+    address: str | None = None
+    city: str | None = None
+    preferred_language: str | None = None
+    preferred_channel: str | None = None
+
+    # Person-only fields (ignored if the party is an organization)
+    first_name: str | None = None
+    last_name: str | None = None
+    national_id: str | None = None
+
+    # Organization-only fields (ignored if the party is a person)
+    legal_name: str | None = None
+    trade_name: str | None = None
+    company_number: str | None = None
+    org_type: str | None = None

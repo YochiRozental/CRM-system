@@ -15,6 +15,7 @@ from app.schemas.property import (
     ProjectPropertyLinkRead,
     PropertyCreateRequest,
     PropertyRead,
+    PropertyUpdateRequest,
 )
 from app.services.party_service import to_party_read
 from app.utils.enums import ActorType, AuditAction
@@ -72,6 +73,50 @@ def get_property(db: Session, property_id: uuid.UUID) -> PropertyRead:
     prop = repo.get(property_id)
     if prop is None:
         raise PropertyNotFoundError(f"Property {property_id} not found")
+    return PropertyRead.model_validate(prop)
+
+
+def update_property(
+    db: Session, property_id: uuid.UUID, request: PropertyUpdateRequest, current_user: User
+) -> PropertyRead:
+    repo = PropertyRepository(db)
+    prop = repo.get(property_id)
+    if prop is None:
+        raise PropertyNotFoundError(f"Property {property_id} not found")
+
+    changes_before: dict = {}
+    changes_after: dict = {}
+    editable_fields = [
+        "name", "property_type", "address", "city", "authority",
+        "gush", "helka", "sub_helka", "plan_number", "ownership_status",
+        "planning_info", "physical_info",
+    ]
+    for field in editable_fields:
+        new_value = getattr(request, field)
+        if new_value is None:
+            continue
+        old_value = getattr(prop, field)
+        if old_value == new_value:
+            continue
+        changes_before[field] = str(old_value) if old_value is not None else None
+        changes_after[field] = str(new_value)
+        setattr(prop, field, new_value)
+
+    db.flush()
+
+    if changes_after:
+        record_event(
+            db,
+            entity_type="property",
+            entity_id=prop.id,
+            action=AuditAction.UPDATE,
+            actor_type=ActorType.USER,
+            actor_ref=str(current_user.id),
+            actor_display_name=current_user.name,
+            changes_before=changes_before,
+            changes_after=changes_after,
+        )
+    db.commit()
     return PropertyRead.model_validate(prop)
 
 

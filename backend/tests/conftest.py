@@ -24,6 +24,8 @@ from app.core.config import get_settings
 
 TABLES_IN_TRUNCATE_ORDER = [
     "audit_events",
+    "task_template_items",
+    "task_templates",
     "tasks",
     "timeline_events",
     "projects",

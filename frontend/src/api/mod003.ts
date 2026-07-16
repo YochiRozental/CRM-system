@@ -56,6 +56,14 @@ export async function updateProjectStatus(
   return data;
 }
 
+export async function updateProject(
+  projectId: string,
+  payload: { name?: string; description?: string }
+): Promise<ProjectRead> {
+  const { data } = await apiClient.patch<ProjectRead>(`/api/projects/${projectId}`, payload);
+  return data;
+}
+
 // --- Tasks ---
 
 export type TaskStatus = "open" | "in_progress" | "done" | "cancelled";

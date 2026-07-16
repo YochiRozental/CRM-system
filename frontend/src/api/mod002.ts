@@ -137,6 +137,14 @@ export async function createProperty(payload: CreatePropertyPayload): Promise<Pr
   return data;
 }
 
+export async function updateProperty(
+  propertyId: string,
+  payload: Partial<CreatePropertyPayload>
+): Promise<PropertyRead> {
+  const { data } = await apiClient.patch<PropertyRead>(`/api/properties/${propertyId}`, payload);
+  return data;
+}
+
 export const PROPERTY_RELATION_LABELS: Record<string, string> = {
   owner: "בעלים",
   leaseholder: "חוכר",
