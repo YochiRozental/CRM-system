@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
@@ -26,6 +26,7 @@ class LeadCreateRequest(BaseModel):
     classification: dict | None = None
     business_info: dict | None = None
     assigned_user_id: uuid.UUID | None = None
+    reminder_date: date | None = None
 
     # If True, proceed even though find_candidate_parties() found matches
     # (the user reviewed them and chose to create a new party anyway).
@@ -46,6 +47,8 @@ class LeadRead(BaseModel):
     classification: dict | None
     business_info: dict | None
     assigned_user_id: uuid.UUID | None
+    assigned_user_name: str | None = None
+    reminder_date: date | None
     created_at: datetime
     updated_at: datetime
     archived_at: datetime | None
@@ -54,13 +57,37 @@ class LeadRead(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class LeadUpdateRequest(BaseModel):
+    """Partial update for lead-owned fields (not party fields)."""
+
+    assigned_user_id: uuid.UUID | None = None
+    reminder_date: date | None = None
+
+
 class LeadStatusUpdateRequest(BaseModel):
     status: LeadStatus
     reason: str | None = None
 
 
 class LeadConvertRequest(BaseModel):
+    """Data reviewed/confirmed by the user at the moment a lead is signed
+    and converted to a customer. Any field left as None is simply not
+    updated - this lets the UI show a confirmation step without forcing
+    every field to be re-entered."""
+
     note: str | None = None
+
+    # Party contact-detail corrections, if the user caught something
+    # while reviewing the conversion.
+    phone: str | None = None
+    email: str | None = None
+    address: str | None = None
+    city: str | None = None
+
+    # customer_profiles fields
+    preferred_payment_terms: str | None = None
+    assigned_account_manager_id: uuid.UUID | None = None
+    customer_notes: str | None = None
 
 
 class TimelineEventRead(BaseModel):

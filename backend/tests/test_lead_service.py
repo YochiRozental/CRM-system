@@ -182,7 +182,9 @@ class TestLeadConversion:
         lead_id = created.lead.id
         party_id = created.lead.party_id
 
-        converted = convert_lead_to_customer(db, lead_id, user, note="signed")
+        from app.schemas.lead import LeadConvertRequest
+
+        converted = convert_lead_to_customer(db, lead_id, user, request=LeadConvertRequest(note="signed"))
 
         # Same lead row, same id - not duplicated.
         assert converted.id == lead_id

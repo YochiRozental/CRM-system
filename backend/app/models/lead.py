@@ -49,5 +49,6 @@ class Lead(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, CreatedByMixin,
     assigned_user_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True
     )
+    reminder_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     campaign: Mapped["Campaign | None"] = relationship(back_populates="leads")

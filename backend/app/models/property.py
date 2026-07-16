@@ -53,3 +53,22 @@ class PartyPropertyLink(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Cr
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     property: Mapped["Property"] = relationship(back_populates="party_links")
+
+
+class ProjectPropertyLink(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, CreatedByMixin, Base):
+    """Many-to-many link between Project and Property - a project can
+    touch several properties (e.g. a subdivision), and a property can be
+    the subject of several projects over time (e.g. distinct renovation
+    phases)."""
+
+    __tablename__ = "project_property_links"
+
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("projects.id", ondelete="RESTRICT"), nullable=False
+    )
+    property_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("properties.id", ondelete="RESTRICT"), nullable=False
+    )
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    property: Mapped["Property"] = relationship()

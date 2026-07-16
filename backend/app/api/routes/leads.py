@@ -12,6 +12,7 @@ from app.schemas.lead import (
     LeadCreateResponse,
     LeadRead,
     LeadStatusUpdateRequest,
+    LeadUpdateRequest,
     TimelineEventRead,
 )
 from app.services.lead_service import (
@@ -22,6 +23,7 @@ from app.services.lead_service import (
     get_lead,
     get_lead_timeline,
     list_leads,
+    update_lead_details,
     update_lead_status,
 )
 from app.utils.enums import LeadStatus
@@ -77,6 +79,19 @@ def get_lead_timeline_endpoint(
     return get_lead_timeline(db, lead_id)
 
 
+@router.patch("/{lead_id}", response_model=LeadRead)
+def update_lead_details_endpoint(
+    lead_id: uuid.UUID,
+    payload: LeadUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("leads", "update")),
+) -> LeadRead:
+    try:
+        return update_lead_details(db, lead_id, payload, current_user)
+    except LeadNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
 @router.patch("/{lead_id}/status", response_model=LeadRead)
 def update_lead_status_endpoint(
     lead_id: uuid.UUID,
@@ -100,6 +115,6 @@ def convert_lead_endpoint(
     current_user: User = Depends(require_permission("leads", "update")),
 ) -> LeadRead:
     try:
-        return convert_lead_to_customer(db, lead_id, current_user, note=payload.note)
+        return convert_lead_to_customer(db, lead_id, current_user, request=payload)
     except LeadNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

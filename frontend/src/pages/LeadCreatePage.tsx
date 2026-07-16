@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AppBar,
@@ -21,9 +21,12 @@ import {
   ListItemButton,
   ListItemText,
   Alert,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { createLead, type PartyCandidate } from "../api/leads";
+import { listUsers, type UserListItem } from "../api/users";
 
 type PartyKind = "person" | "organization";
 
@@ -37,6 +40,13 @@ export default function LeadCreatePage() {
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
   const [source, setSource] = useState("ידני");
+  const [assignedUserId, setAssignedUserId] = useState("");
+  const [reminderDate, setReminderDate] = useState("");
+  const [users, setUsers] = useState<UserListItem[]>([]);
+
+  useEffect(() => {
+    listUsers().then(setUsers).catch(() => {});
+  }, []);
 
   const [candidates, setCandidates] = useState<PartyCandidate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +63,8 @@ export default function LeadCreatePage() {
       email: email || undefined,
       city: city || undefined,
       source: source || undefined,
+      assigned_user_id: assignedUserId || undefined,
+      reminder_date: reminderDate || undefined,
       force_create_new_party: opts.forceNew ?? false,
     };
   }
@@ -153,6 +165,31 @@ export default function LeadCreatePage() {
               value={source}
               onChange={(e) => setSource(e.target.value)}
               fullWidth
+            />
+
+            <Select
+              displayEmpty
+              value={assignedUserId}
+              onChange={(e) => setAssignedUserId(e.target.value)}
+              fullWidth
+            >
+              <MenuItem value="">
+                <em>אחראי — ללא</em>
+              </MenuItem>
+              {users.map((u) => (
+                <MenuItem key={u.id} value={u.id}>
+                  {u.name}
+                </MenuItem>
+              ))}
+            </Select>
+
+            <TextField
+              label="תאריך לתזכורת"
+              type="date"
+              value={reminderDate}
+              onChange={(e) => setReminderDate(e.target.value)}
+              fullWidth
+              slotProps={{ inputLabel: { shrink: true } }}
             />
 
             {error && <Alert severity="error">{error}</Alert>}

@@ -53,6 +53,8 @@ export interface LeadRead {
   classification: Record<string, unknown> | null;
   business_info: Record<string, unknown> | null;
   assigned_user_id: string | null;
+  assigned_user_name: string | null;
+  reminder_date: string | null;
   created_at: string;
   updated_at: string;
   archived_at: string | null;
@@ -81,6 +83,8 @@ export interface CreateLeadPayload {
   address?: string;
   city?: string;
   source?: string;
+  assigned_user_id?: string;
+  reminder_date?: string;
   force_create_new_party?: boolean;
 }
 
@@ -116,7 +120,26 @@ export async function updateLeadStatus(
   return data;
 }
 
-export async function convertLead(leadId: string, note?: string): Promise<LeadRead> {
-  const { data } = await apiClient.post<LeadRead>(`/api/leads/${leadId}/convert`, { note });
+export async function updateLeadDetails(
+  leadId: string,
+  payload: { assigned_user_id?: string; reminder_date?: string | null }
+): Promise<LeadRead> {
+  const { data } = await apiClient.patch<LeadRead>(`/api/leads/${leadId}`, payload);
+  return data;
+}
+
+export interface ConvertLeadPayload {
+  note?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  preferred_payment_terms?: string;
+  assigned_account_manager_id?: string;
+  customer_notes?: string;
+}
+
+export async function convertLead(leadId: string, payload: ConvertLeadPayload): Promise<LeadRead> {
+  const { data } = await apiClient.post<LeadRead>(`/api/leads/${leadId}/convert`, payload);
   return data;
 }

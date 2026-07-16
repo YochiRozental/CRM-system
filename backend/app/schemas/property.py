@@ -59,3 +59,20 @@ class PartyPropertyLinkRead(BaseModel):
     party: PartyRead | None = None
 
     model_config = {"from_attributes": True}
+
+
+class ProjectPropertyLinkCreateRequest(BaseModel):
+    project_id: uuid.UUID
+    property_id: uuid.UUID
+    notes: str | None = None
+
+
+class ProjectPropertyLinkRead(BaseModel):
+    id: uuid.UUID
+    project_id: uuid.UUID
+    property_id: uuid.UUID
+    notes: str | None
+    property: PropertyRead | None = None
+    project_name: str | None = None
+
+    model_config = {"from_attributes": True}

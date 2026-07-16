@@ -13,15 +13,17 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.audit.service import record_event
 from app.models.lead import Lead
-from app.models.party import Organization, Party, PartyRole, Person
+from app.models.party import CustomerProfile, Organization, Party, PartyRole, Person
 from app.models.timeline import TimelineEvent
 from app.models.user import User
 from app.repositories.lead_repository import LeadRepository, TimelineEventRepository
 from app.repositories.party_repository import PartyRepository
 from app.schemas.lead import (
+    LeadConvertRequest,
     LeadCreateRequest,
     LeadCreateResponse,
     LeadRead,
+    LeadUpdateRequest,
     TimelineEventRead,
 )
 from app.services.duplication_service import find_candidate_parties
@@ -160,6 +162,7 @@ def create_lead(
         classification=request.classification,
         business_info=request.business_info,
         assigned_user_id=request.assigned_user_id,
+        reminder_date=request.reminder_date,
         created_by=current_user.id,
     )
     db.add(lead)
@@ -255,19 +258,67 @@ def update_lead_status(
     return _to_lead_read(db, lead)
 
 
-def convert_lead_to_customer(
-    db: Session, lead_id: uuid.UUID, current_user: User, note: str | None = None
+def update_lead_details(
+    db: Session, lead_id: uuid.UUID, request: LeadUpdateRequest, current_user: User
 ) -> LeadRead:
-    """Adds a `customer` party_role to the lead's party. Never copies or
-    duplicates the lead/party rows themselves."""
     repo = LeadRepository(db)
     lead = repo.get(lead_id)
     if lead is None:
         raise LeadNotFoundError(f"Lead {lead_id} not found")
 
+    changes_before: dict = {}
+    changes_after: dict = {}
+
+    if request.assigned_user_id is not None and request.assigned_user_id != lead.assigned_user_id:
+        changes_before["assigned_user_id"] = str(lead.assigned_user_id) if lead.assigned_user_id else None
+        lead.assigned_user_id = request.assigned_user_id
+        changes_after["assigned_user_id"] = str(request.assigned_user_id)
+
+    if request.reminder_date is not None and request.reminder_date != lead.reminder_date:
+        changes_before["reminder_date"] = str(lead.reminder_date) if lead.reminder_date else None
+        lead.reminder_date = request.reminder_date
+        changes_after["reminder_date"] = str(request.reminder_date)
+
+    db.flush()
+
+    if changes_after:
+        record_event(
+            db,
+            entity_type="lead",
+            entity_id=lead.id,
+            action=AuditAction.UPDATE,
+            actor_type=ActorType.USER,
+            actor_ref=str(current_user.id),
+            actor_display_name=current_user.name,
+            changes_before=changes_before,
+            changes_after=changes_after,
+        )
+    db.commit()
+    return _to_lead_read(db, lead)
+
+
+def convert_lead_to_customer(
+    db: Session, lead_id: uuid.UUID, current_user: User, request: LeadConvertRequest | None = None
+) -> LeadRead:
+    """Adds a `customer` party_role to the lead's party. Never copies or
+    duplicates the lead/party rows themselves.
+
+    `request` carries the data the user confirmed/corrected at the moment
+    of conversion: party contact-detail corrections and customer_profile
+    fields (account manager, payment terms). Any field left unset is
+    simply not touched."""
+    if request is None:
+        request = LeadConvertRequest()
+
+    repo = LeadRepository(db)
+    lead = repo.get(lead_id)
+    if lead is None:
+        raise LeadNotFoundError(f"Lead {lead_id} not found")
+
+    party = db.get(Party, lead.party_id)
+
     already_customer = any(
-        role.role_type == PartyRoleType.CUSTOMER and role.valid_to is None
-        for role in db.get(Party, lead.party_id).roles
+        role.role_type == PartyRoleType.CUSTOMER and role.valid_to is None for role in party.roles
     )
     if not already_customer:
         db.add(
@@ -281,6 +332,36 @@ def convert_lead_to_customer(
         )
         db.flush()
 
+    # Apply any party contact-detail corrections the user made during review.
+    party_changed = False
+    if request.phone is not None:
+        party.phone_raw = request.phone
+        party.phone_normalized = _normalize_or_none(request.phone, normalize_phone)
+        party_changed = True
+    if request.email is not None:
+        party.email_raw = request.email
+        party.email_normalized = _normalize_or_none(request.email, normalize_email)
+        party_changed = True
+    if request.address is not None:
+        party.address = request.address
+        party_changed = True
+    if request.city is not None:
+        party.city = request.city
+        party_changed = True
+
+    # Upsert customer_profiles if any customer-management fields were given.
+    if request.preferred_payment_terms is not None or request.assigned_account_manager_id is not None or request.customer_notes is not None:
+        profile = db.get(CustomerProfile, lead.party_id)
+        if profile is None:
+            profile = CustomerProfile(party_id=lead.party_id, created_by=current_user.id)
+            db.add(profile)
+        if request.preferred_payment_terms is not None:
+            profile.preferred_payment_terms = request.preferred_payment_terms
+        if request.assigned_account_manager_id is not None:
+            profile.assigned_account_manager_id = request.assigned_account_manager_id
+        if request.customer_notes is not None:
+            profile.notes = request.customer_notes
+
     lead.status = LeadStatus.SIGNED
     db.flush()
 
@@ -290,7 +371,7 @@ def convert_lead_to_customer(
             lead_id=lead.id,
             primary_context_type=PrimaryContextType.LEAD,
             event_type="converted_to_customer",
-            description=note or "Lead converted to customer",
+            description=request.note or "Lead converted to customer",
             actor_type=ActorType.USER.value,
             actor_id=current_user.id,
         )
@@ -303,7 +384,11 @@ def convert_lead_to_customer(
         actor_type=ActorType.USER,
         actor_ref=str(current_user.id),
         actor_display_name=current_user.name,
-        extra_data={"reason": "lead_converted_to_customer", "lead_id": str(lead.id)},
+        extra_data={
+            "reason": "lead_converted_to_customer",
+            "lead_id": str(lead.id),
+            "party_details_updated": party_changed,
+        },
     )
     db.commit()
     return _to_lead_read(db, lead)
@@ -311,6 +396,7 @@ def convert_lead_to_customer(
 
 def _to_lead_read(db: Session, lead: Lead) -> LeadRead:
     party = db.get(Party, lead.party_id)
+    assigned_user = db.get(User, lead.assigned_user_id) if lead.assigned_user_id else None
     return LeadRead(
         id=lead.id,
         party_id=lead.party_id,
@@ -320,6 +406,8 @@ def _to_lead_read(db: Session, lead: Lead) -> LeadRead:
         classification=lead.classification,
         business_info=lead.business_info,
         assigned_user_id=lead.assigned_user_id,
+        assigned_user_name=assigned_user.name if assigned_user else None,
+        reminder_date=lead.reminder_date,
         created_at=lead.created_at,
         updated_at=lead.updated_at,
         archived_at=lead.archived_at,

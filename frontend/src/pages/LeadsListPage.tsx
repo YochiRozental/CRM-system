@@ -83,6 +83,8 @@ export default function LeadsListPage() {
                   <TableCell>שם</TableCell>
                   <TableCell>טלפון</TableCell>
                   <TableCell>מקור</TableCell>
+                  <TableCell>אחראי</TableCell>
+                  <TableCell>תזכורת</TableCell>
                   <TableCell>סטטוס</TableCell>
                   <TableCell>נוצר</TableCell>
                 </TableRow>
@@ -98,6 +100,12 @@ export default function LeadsListPage() {
                     <TableCell>{lead.party?.display_name ?? "—"}</TableCell>
                     <TableCell>{lead.party?.phone_raw ?? "—"}</TableCell>
                     <TableCell>{lead.source ?? "—"}</TableCell>
+                    <TableCell>{lead.assigned_user_name ?? "—"}</TableCell>
+                    <TableCell>
+                      {lead.reminder_date
+                        ? new Date(lead.reminder_date).toLocaleDateString("he-IL")
+                        : "—"}
+                    </TableCell>
                     <TableCell>
                       <Chip
                         size="small"

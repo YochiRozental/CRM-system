@@ -12,7 +12,7 @@ from app.models.party import (
     PartyRole,
     Person,
 )
-from app.models.property import PartyPropertyLink, Property
+from app.models.property import PartyPropertyLink, ProjectPropertyLink, Property
 from app.models.timeline import Task, TimelineEvent
 from app.models.user import Permission, Role, RolePermission, User
 
@@ -28,6 +28,7 @@ __all__ = [
     "PartyRole",
     "Person",
     "PartyPropertyLink",
+    "ProjectPropertyLink",
     "Property",
     "Task",
     "TimelineEvent",

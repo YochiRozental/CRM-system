@@ -9,15 +9,20 @@ from app.permissions.dependencies import require_permission
 from app.schemas.property import (
     PartyPropertyLinkCreateRequest,
     PartyPropertyLinkRead,
+    ProjectPropertyLinkCreateRequest,
+    ProjectPropertyLinkRead,
     PropertyCreateRequest,
     PropertyRead,
 )
 from app.services.property_service import (
+    DuplicateProjectPropertyLinkError,
     PropertyNotFoundError,
     create_property,
+    get_projects_for_property,
     get_property,
     get_property_links,
     link_party_to_property,
+    link_project_to_property,
     list_properties,
 )
 
@@ -72,3 +77,26 @@ def create_property_link_endpoint(
     current_user: User = Depends(require_permission("properties", "update")),
 ) -> PartyPropertyLinkRead:
     return link_party_to_property(db, payload, current_user)
+
+
+@router.get(
+    "/{property_id}/projects",
+    response_model=list[ProjectPropertyLinkRead],
+    dependencies=[Depends(require_permission("properties", "read"))],
+)
+def get_property_projects_endpoint(
+    property_id: uuid.UUID, db: Session = Depends(get_db)
+) -> list[ProjectPropertyLinkRead]:
+    return get_projects_for_property(db, property_id)
+
+
+@router.post("/project-links", response_model=ProjectPropertyLinkRead)
+def create_project_property_link_endpoint(
+    payload: ProjectPropertyLinkCreateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("properties", "update")),
+) -> ProjectPropertyLinkRead:
+    try:
+        return link_project_to_property(db, payload, current_user)
+    except DuplicateProjectPropertyLinkError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc

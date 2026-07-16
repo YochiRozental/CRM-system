@@ -12,15 +12,27 @@ import {
   Select,
   MenuItem,
   Divider,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  List,
+  ListItem,
+  ListItemText,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   getProject,
   updateProjectStatus,
+  linkProjectToProperty,
+  listPropertiesForProject,
   PROJECT_STATUS_LABELS,
   type ProjectRead,
   type ProjectStatus,
+  type ProjectPropertyLinkItem,
 } from "../api/mod003";
+import { listProperties, type PropertyRead } from "../api/mod002";
 import TasksPanel from "../components/TasksPanel";
 import NotesPanel from "../components/NotesPanel";
 
@@ -29,12 +41,17 @@ export default function ProjectDetailPage() {
   const navigate = useNavigate();
   const [project, setProject] = useState<ProjectRead | null>(null);
   const [error, setError] = useState(false);
+  const [propertyLinks, setPropertyLinks] = useState<ProjectPropertyLinkItem[]>([]);
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
+  const [allProperties, setAllProperties] = useState<PropertyRead[]>([]);
+  const [selectedPropertyId, setSelectedPropertyId] = useState("");
 
   const load = useCallback(() => {
     if (!projectId) return;
     getProject(projectId)
       .then(setProject)
       .catch(() => setError(true));
+    listPropertiesForProject(projectId).then(setPropertyLinks).catch(() => {});
   }, [projectId]);
 
   useEffect(() => {
@@ -44,6 +61,20 @@ export default function ProjectDetailPage() {
   async function handleStatusChange(newStatus: ProjectStatus) {
     if (!projectId) return;
     await updateProjectStatus(projectId, newStatus);
+    load();
+  }
+
+  async function openLinkDialog() {
+    setSelectedPropertyId("");
+    const props = await listProperties();
+    setAllProperties(props);
+    setLinkDialogOpen(true);
+  }
+
+  async function handleLinkProperty() {
+    if (!projectId || !selectedPropertyId) return;
+    await linkProjectToProperty(projectId, selectedPropertyId);
+    setLinkDialogOpen(false);
     load();
   }
 
@@ -106,6 +137,33 @@ export default function ProjectDetailPage() {
             </Paper>
 
             <Paper sx={{ p: 3, mb: 3 }}>
+              <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+                <Typography variant="h6">נכסים</Typography>
+                <Button size="small" variant="outlined" onClick={openLinkDialog}>
+                  שיוך נכס
+                </Button>
+              </Stack>
+              {propertyLinks.length === 0 && <Typography color="text.secondary">אין נכסים משויכים</Typography>}
+              <List dense>
+                {propertyLinks.map((link) => (
+                  <ListItem
+                    key={link.id}
+                    disableGutters
+                    sx={{ cursor: "pointer" }}
+                    onClick={() => navigate(`/properties/${link.property_id}`)}
+                  >
+                    <ListItemText
+                      primary={link.property?.name ?? "נכס ללא שם"}
+                      secondary={
+                        link.property?.gush ? `גוש ${link.property.gush} חלקה ${link.property.helka}` : undefined
+                      }
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </Paper>
+
+            <Paper sx={{ p: 3, mb: 3 }}>
               <TasksPanel
                 context={{ project_id: project.id, party_id: project.party_id }}
                 primaryContextType="project"
@@ -118,6 +176,33 @@ export default function ProjectDetailPage() {
           </>
         )}
       </Container>
+
+      <Dialog open={linkDialogOpen} onClose={() => setLinkDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>שיוך נכס לפרויקט</DialogTitle>
+        <DialogContent sx={{ pt: 1 }}>
+          <Select
+            fullWidth
+            displayEmpty
+            value={selectedPropertyId}
+            onChange={(e) => setSelectedPropertyId(e.target.value)}
+          >
+            <MenuItem value="">
+              <em>בחר נכס...</em>
+            </MenuItem>
+            {allProperties.map((p) => (
+              <MenuItem key={p.id} value={p.id}>
+                {p.name ?? "נכס ללא שם"} {p.gush ? `(גוש ${p.gush})` : ""}
+              </MenuItem>
+            ))}
+          </Select>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setLinkDialogOpen(false)}>ביטול</Button>
+          <Button variant="contained" onClick={handleLinkProperty} disabled={!selectedPropertyId}>
+            שייך
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

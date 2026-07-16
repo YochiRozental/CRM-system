@@ -117,7 +117,39 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus): Prom
   return data;
 }
 
-// --- Notes (generic timeline entries) ---
+// --- Project <-> Property links ---
+
+export interface ProjectPropertyLinkItem {
+  id: string;
+  project_id: string;
+  property_id: string;
+  notes: string | null;
+  property?: { id: string; name: string | null; gush: string | null; helka: string | null } | null;
+  project_name?: string | null;
+}
+
+export async function linkProjectToProperty(
+  projectId: string,
+  propertyId: string,
+  notes?: string
+): Promise<ProjectPropertyLinkItem> {
+  const { data } = await apiClient.post<ProjectPropertyLinkItem>("/api/properties/project-links", {
+    project_id: projectId,
+    property_id: propertyId,
+    notes,
+  });
+  return data;
+}
+
+export async function listPropertiesForProject(projectId: string): Promise<ProjectPropertyLinkItem[]> {
+  const { data } = await apiClient.get<ProjectPropertyLinkItem[]>(`/api/projects/${projectId}/properties`);
+  return data;
+}
+
+export async function listProjectsForProperty(propertyId: string): Promise<ProjectPropertyLinkItem[]> {
+  const { data } = await apiClient.get<ProjectPropertyLinkItem[]>(`/api/properties/${propertyId}/projects`);
+  return data;
+}
 
 export interface TimelineEventFull {
   id: string;

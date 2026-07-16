@@ -29,6 +29,7 @@ TABLES_IN_TRUNCATE_ORDER = [
     "projects",
     "party_relationships",
     "party_property_links",
+    "project_property_links",
     "party_roles",
     "customer_profiles",
     "leads",

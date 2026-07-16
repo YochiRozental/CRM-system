@@ -7,6 +7,7 @@ from app.db.session import get_db
 from app.models.user import User
 from app.permissions.dependencies import require_permission
 from app.schemas.project import ProjectCreateRequest, ProjectRead, ProjectStatusUpdateRequest
+from app.schemas.property import ProjectPropertyLinkRead
 from app.services.project_service import (
     ProjectNotFoundError,
     create_project,
@@ -14,6 +15,7 @@ from app.services.project_service import (
     list_projects,
     update_project_status,
 )
+from app.services.property_service import get_properties_for_project
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -61,3 +63,14 @@ def update_project_status_endpoint(
         return update_project_status(db, project_id, payload.status, current_user, reason=payload.reason)
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get(
+    "/{project_id}/properties",
+    response_model=list[ProjectPropertyLinkRead],
+    dependencies=[Depends(require_permission("projects", "read"))],
+)
+def get_project_properties_endpoint(
+    project_id: uuid.UUID, db: Session = Depends(get_db)
+) -> list[ProjectPropertyLinkRead]:
+    return get_properties_for_project(db, project_id)

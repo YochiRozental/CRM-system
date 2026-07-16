@@ -14,6 +14,7 @@ from app.api.routes import (
     relationships,
     tasks,
     timeline,
+    users,
 )
 from app.core.config import get_settings
 
@@ -49,6 +50,7 @@ app.include_router(projects.router)
 app.include_router(relationships.router)
 app.include_router(tasks.router)
 app.include_router(timeline.router)
+app.include_router(users.router)
 
 
 @app.get("/")
