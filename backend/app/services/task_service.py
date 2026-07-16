@@ -54,10 +54,22 @@ def list_tasks(
     lead_id: uuid.UUID | None = None,
     property_id: uuid.UUID | None = None,
     project_id: uuid.UUID | None = None,
+    current_user: User | None = None,
 ) -> list[TaskRead]:
+    from app.permissions.service import user_can_view_all
+
+    assigned_user_id = None
+    if current_user is not None and not user_can_view_all(db, user=current_user):
+        # Employees only ever see tasks assigned to them, in any context.
+        assigned_user_id = current_user.id
+
     repo = TaskRepository(db)
     tasks = repo.list_for_context(
-        party_id=party_id, lead_id=lead_id, property_id=property_id, project_id=project_id
+        party_id=party_id,
+        lead_id=lead_id,
+        property_id=property_id,
+        project_id=project_id,
+        assigned_user_id=assigned_user_id,
     )
     return [TaskRead.model_validate(t) for t in tasks]
 

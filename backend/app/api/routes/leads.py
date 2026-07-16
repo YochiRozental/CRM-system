@@ -43,17 +43,16 @@ def create_lead_endpoint(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
-@router.get(
-    "",
-    response_model=list[LeadRead],
-    dependencies=[Depends(require_permission("leads", "read"))],
-)
+@router.get("", response_model=list[LeadRead])
 def list_leads_endpoint(
     status_filter: LeadStatus | None = None,
     assigned_user_id: uuid.UUID | None = None,
     db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("leads", "read")),
 ) -> list[LeadRead]:
-    return list_leads(db, status=status_filter, assigned_user_id=assigned_user_id)
+    return list_leads(
+        db, status=status_filter, assigned_user_id=assigned_user_id, current_user=current_user
+    )
 
 
 @router.get(

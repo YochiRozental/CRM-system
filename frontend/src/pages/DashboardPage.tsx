@@ -10,14 +10,26 @@ import {
   Chip,
   Button,
   Stack,
+  List,
+  ListItem,
+  ListItemText,
+  Checkbox,
 } from "@mui/material";
 import { fetchCurrentUser, fetchHealth, clearTokens, type CurrentUser, type HealthResponse } from "../api/client";
+import { listTasks, updateTaskStatus, TASK_STATUS_LABELS, type TaskRead } from "../api/mod003";
 
 export default function DashboardPage() {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [myTasks, setMyTasks] = useState<TaskRead[] | null>(null);
   const navigate = useNavigate();
+
+  function loadTasks() {
+    listTasks({})
+      .then((tasks) => setMyTasks(tasks.filter((t) => t.status !== "done")))
+      .catch(() => {});
+  }
 
   useEffect(() => {
     fetchCurrentUser()
@@ -27,7 +39,13 @@ export default function DashboardPage() {
         navigate("/login");
       });
     fetchHealth().then(setHealth).catch(() => setLoadError(true));
+    loadTasks();
   }, [navigate]);
+
+  async function toggleTaskDone(taskId: string) {
+    await updateTaskStatus(taskId, "done");
+    loadTasks();
+  }
 
   function handleLogout() {
     clearTokens();
@@ -76,7 +94,32 @@ export default function DashboardPage() {
             <Button variant="outlined" onClick={() => navigate("/task-templates")}>
               תבניות משימות
             </Button>
+            <Button variant="outlined" onClick={() => navigate("/users")}>
+              ניהול משתמשים
+            </Button>
           </Stack>
+        </Paper>
+
+        <Paper sx={{ p: 3, mb: 3 }}>
+          <Typography variant="h6" sx={{ mb: 1 }}>
+            המשימות שלי
+          </Typography>
+          {myTasks && myTasks.length === 0 && (
+            <Typography color="text.secondary">אין משימות פתוחות המשויכות אליך</Typography>
+          )}
+          {myTasks && myTasks.length > 0 && (
+            <List dense>
+              {myTasks.map((task) => (
+                <ListItem key={task.id} disableGutters>
+                  <Checkbox checked={false} onChange={() => toggleTaskDone(task.id)} />
+                  <ListItemText
+                    primary={task.title}
+                    secondary={`${TASK_STATUS_LABELS[task.status]}${task.due_date ? ` · יעד: ${new Date(task.due_date).toLocaleDateString("he-IL")}` : ""}`}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          )}
         </Paper>
 
         <Paper sx={{ p: 3, mb: 3 }}>

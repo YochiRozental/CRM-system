@@ -17,6 +17,7 @@ import PropertyDetailPage from "./pages/PropertyDetailPage";
 import ProjectsListPage from "./pages/ProjectsListPage";
 import ProjectDetailPage from "./pages/ProjectDetailPage";
 import TaskTemplatesPage from "./pages/TaskTemplatesPage";
+import UsersManagementPage from "./pages/UsersManagementPage";
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/projects" element={<ProjectsListPage />} />
             <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
             <Route path="/task-templates" element={<TaskTemplatesPage />} />
+            <Route path="/users" element={<UsersManagementPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

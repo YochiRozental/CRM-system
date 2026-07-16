@@ -21,20 +21,22 @@ def create_task_endpoint(
     return create_task(db, payload, current_user)
 
 
-@router.get(
-    "",
-    response_model=list[TaskRead],
-    dependencies=[Depends(require_permission("tasks", "read"))],
-)
+@router.get("", response_model=list[TaskRead])
 def list_tasks_endpoint(
     party_id: uuid.UUID | None = None,
     lead_id: uuid.UUID | None = None,
     property_id: uuid.UUID | None = None,
     project_id: uuid.UUID | None = None,
     db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("tasks", "read")),
 ) -> list[TaskRead]:
     return list_tasks(
-        db, party_id=party_id, lead_id=lead_id, property_id=property_id, project_id=project_id
+        db,
+        party_id=party_id,
+        lead_id=lead_id,
+        property_id=property_id,
+        project_id=project_id,
+        current_user=current_user,
     )
 
 

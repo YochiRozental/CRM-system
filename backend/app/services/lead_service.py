@@ -195,8 +195,19 @@ def create_lead(
 
 
 def list_leads(
-    db: Session, *, status: str | None = None, assigned_user_id: uuid.UUID | None = None
+    db: Session,
+    *,
+    status: str | None = None,
+    assigned_user_id: uuid.UUID | None = None,
+    current_user: User | None = None,
 ) -> list[LeadRead]:
+    from app.permissions.service import user_can_view_all
+
+    if current_user is not None and not user_can_view_all(db, user=current_user):
+        # Employees only ever see their own leads, regardless of what
+        # assigned_user_id filter (if any) was requested.
+        assigned_user_id = current_user.id
+
     repo = LeadRepository(db)
     leads = repo.list_active(status=status, assigned_user_id=assigned_user_id)
     return [_to_lead_read(db, lead) for lead in leads]
