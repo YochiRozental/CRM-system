@@ -24,26 +24,19 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   getLead,
-  getLeadTimeline,
   updateLeadStatus,
   convertLead,
   LEAD_STATUS_LABELS,
   type LeadRead,
   type LeadStatus,
-  type TimelineEventRead,
 } from "../api/leads";
-
-const TIMELINE_EVENT_LABELS: Record<string, string> = {
-  lead_created: "ליד נוצר",
-  status_change: "שינוי סטטוס",
-  converted_to_customer: "הומר ללקוח",
-};
+import TasksPanel from "../components/TasksPanel";
+import NotesPanel from "../components/NotesPanel";
 
 export default function LeadDetailPage() {
   const { leadId } = useParams<{ leadId: string }>();
   const navigate = useNavigate();
   const [lead, setLead] = useState<LeadRead | null>(null);
-  const [timeline, setTimeline] = useState<TimelineEventRead[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [convertOpen, setConvertOpen] = useState(false);
   const [convertNote, setConvertNote] = useState("");
@@ -51,7 +44,6 @@ export default function LeadDetailPage() {
   const load = useCallback(() => {
     if (!leadId) return;
     getLead(leadId).then(setLead).catch(() => setError("שגיאה בטעינת הליד"));
-    getLeadTimeline(leadId).then(setTimeline).catch(() => {});
   }, [leadId]);
 
   useEffect(() => {
@@ -148,30 +140,12 @@ export default function LeadDetailPage() {
               </Stack>
             </Paper>
 
+            <Paper sx={{ p: 3, mb: 3 }}>
+              <TasksPanel context={{ lead_id: lead.id, party_id: lead.party_id }} primaryContextType="lead" />
+            </Paper>
+
             <Paper sx={{ p: 3 }}>
-              <Typography variant="h6" sx={{ mb: 2 }}>
-                Timeline
-              </Typography>
-              {timeline.length === 0 && (
-                <Typography color="text.secondary">אין עדיין פעילות</Typography>
-              )}
-              <Stack spacing={1.5}>
-                {timeline.map((event) => (
-                  <Box key={event.id} sx={{ borderRight: "3px solid", borderColor: "primary.main", pr: 2 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {TIMELINE_EVENT_LABELS[event.event_type] ?? event.event_type}
-                    </Typography>
-                    {event.description && (
-                      <Typography variant="body2" color="text.secondary">
-                        {event.description}
-                      </Typography>
-                    )}
-                    <Typography variant="caption" color="text.secondary">
-                      {new Date(event.created_at).toLocaleString("he-IL")}
-                    </Typography>
-                  </Box>
-                ))}
-              </Stack>
+              <NotesPanel context={{ lead_id: lead.id }} primaryContextType="lead" />
             </Paper>
           </>
         )}

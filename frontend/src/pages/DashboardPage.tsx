@@ -70,6 +70,9 @@ export default function DashboardPage() {
             <Button variant="contained" onClick={() => navigate("/properties")}>
               נכסים
             </Button>
+            <Button variant="contained" onClick={() => navigate("/projects")}>
+              פרויקטים
+            </Button>
           </Stack>
         </Paper>
 
@@ -107,7 +110,7 @@ export default function DashboardPage() {
 
         <Paper sx={{ p: 3, mt: 3 }} variant="outlined">
           <Typography variant="body2" color="text.secondary">
-            מודולי Projects, Finance, Documents, AI Agents ואינטגרציות
+            מודולי Finance, Documents, AI Agents ואינטגרציות
             (WhatsApp/Calendar/חתימות) עדיין לא נבנו.
           </Typography>
         </Paper>

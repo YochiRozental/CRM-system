@@ -26,6 +26,7 @@ TABLES_IN_TRUNCATE_ORDER = [
     "audit_events",
     "tasks",
     "timeline_events",
+    "projects",
     "party_relationships",
     "party_property_links",
     "party_roles",

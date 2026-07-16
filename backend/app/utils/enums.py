@@ -53,6 +53,14 @@ class PropertyRelationType(str, enum.Enum):
     USER_OF_PROPERTY = "user_of_property"
 
 
+class ProjectStatus(str, enum.Enum):
+    PLANNING = "planning"
+    ACTIVE = "active"
+    ON_HOLD = "on_hold"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
 class TaskStatus(str, enum.Enum):
     OPEN = "open"
     IN_PROGRESS = "in_progress"

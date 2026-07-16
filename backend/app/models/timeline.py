@@ -26,13 +26,15 @@ from app.db.session import Base
 from app.utils.enums import PrimaryContextType, TaskPriority, TaskStatus
 
 _AT_LEAST_ONE_CONTEXT = (
-    "party_id IS NOT NULL OR lead_id IS NOT NULL OR property_id IS NOT NULL"
+    "party_id IS NOT NULL OR lead_id IS NOT NULL OR property_id IS NOT NULL "
+    "OR project_id IS NOT NULL"
 )
 
 _PRIMARY_CONTEXT_MATCHES_FK = (
     "(primary_context_type = 'party' AND party_id IS NOT NULL) OR "
     "(primary_context_type = 'lead' AND lead_id IS NOT NULL) OR "
-    "(primary_context_type = 'property' AND property_id IS NOT NULL)"
+    "(primary_context_type = 'property' AND property_id IS NOT NULL) OR "
+    "(primary_context_type = 'project' AND project_id IS NOT NULL)"
 )
 
 
@@ -53,6 +55,9 @@ class TimelineEvent(UUIDPrimaryKeyMixin, Base):
     )
     property_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("properties.id", ondelete="RESTRICT"), nullable=True
+    )
+    project_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("projects.id", ondelete="RESTRICT"), nullable=True
     )
     primary_context_type: Mapped[PrimaryContextType] = mapped_column(String(20), nullable=False)
 
@@ -88,6 +93,9 @@ class Task(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, CreatedByMixin,
     )
     property_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("properties.id", ondelete="RESTRICT"), nullable=True
+    )
+    project_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("projects.id", ondelete="RESTRICT"), nullable=True
     )
     primary_context_type: Mapped[PrimaryContextType] = mapped_column(String(20), nullable=False)
 

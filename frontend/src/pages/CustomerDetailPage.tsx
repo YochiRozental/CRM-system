@@ -14,26 +14,49 @@ import {
   List,
   ListItem,
   ListItemText,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { getCustomer, type CustomerDetail } from "../api/mod002";
+import { createProject, listProjects, PROJECT_STATUS_LABELS, type ProjectRead } from "../api/mod003";
+import TasksPanel from "../components/TasksPanel";
+import NotesPanel from "../components/NotesPanel";
 
 export default function CustomerDetailPage() {
   const { partyId } = useParams<{ partyId: string }>();
   const navigate = useNavigate();
   const [detail, setDetail] = useState<CustomerDetail | null>(null);
   const [error, setError] = useState(false);
+  const [projects, setProjects] = useState<ProjectRead[]>([]);
+  const [projectDialogOpen, setProjectDialogOpen] = useState(false);
+  const [projectName, setProjectName] = useState("");
+  const [projectDescription, setProjectDescription] = useState("");
 
   const load = useCallback(() => {
     if (!partyId) return;
     getCustomer(partyId)
       .then(setDetail)
       .catch(() => setError(true));
+    listProjects(partyId).then(setProjects).catch(() => {});
   }, [partyId]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  async function handleCreateProject() {
+    if (!partyId || !projectName.trim()) return;
+    await createProject({ party_id: partyId, name: projectName.trim(), description: projectDescription || undefined });
+    setProjectDialogOpen(false);
+    setProjectName("");
+    setProjectDescription("");
+    load();
+  }
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
@@ -108,7 +131,7 @@ export default function CustomerDetailPage() {
               </List>
             </Paper>
 
-            <Paper sx={{ p: 3 }}>
+            <Paper sx={{ p: 3, mb: 3 }}>
               <Typography variant="h6" sx={{ mb: 1 }}>
                 נכסים
               </Typography>
@@ -128,9 +151,70 @@ export default function CustomerDetailPage() {
                 ))}
               </List>
             </Paper>
+
+            <Paper sx={{ p: 3, mb: 3 }}>
+              <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+                <Typography variant="h6">פרויקטים</Typography>
+                <Button size="small" variant="outlined" onClick={() => setProjectDialogOpen(true)}>
+                  פרויקט חדש
+                </Button>
+              </Stack>
+              {projects.length === 0 && <Typography color="text.secondary">אין פרויקטים</Typography>}
+              <List dense>
+                {projects.map((p) => (
+                  <ListItem
+                    key={p.id}
+                    disableGutters
+                    sx={{ cursor: "pointer" }}
+                    onClick={() => navigate(`/projects/${p.id}`)}
+                  >
+                    <ListItemText
+                      primary={p.name}
+                      secondary={PROJECT_STATUS_LABELS[p.status]}
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </Paper>
+
+            <Paper sx={{ p: 3, mb: 3 }}>
+              <TasksPanel context={{ party_id: detail.party.id }} primaryContextType="party" />
+            </Paper>
+
+            <Paper sx={{ p: 3 }}>
+              <NotesPanel context={{ party_id: detail.party.id }} primaryContextType="party" />
+            </Paper>
           </>
         )}
       </Container>
+
+      <Dialog open={projectDialogOpen} onClose={() => setProjectDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>פרויקט חדש</DialogTitle>
+        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <TextField
+            label="שם הפרויקט"
+            value={projectName}
+            onChange={(e) => setProjectName(e.target.value)}
+            required
+            fullWidth
+            autoFocus
+          />
+          <TextField
+            label="תיאור (אופציונלי)"
+            value={projectDescription}
+            onChange={(e) => setProjectDescription(e.target.value)}
+            fullWidth
+            multiline
+            rows={2}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setProjectDialogOpen(false)}>ביטול</Button>
+          <Button variant="contained" onClick={handleCreateProject} disabled={!projectName.trim()}>
+            צור פרויקט
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

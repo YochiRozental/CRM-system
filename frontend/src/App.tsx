@@ -14,6 +14,8 @@ import OrganizationsListPage from "./pages/OrganizationsListPage";
 import OrganizationDetailPage from "./pages/OrganizationDetailPage";
 import PropertiesListPage from "./pages/PropertiesListPage";
 import PropertyDetailPage from "./pages/PropertyDetailPage";
+import ProjectsListPage from "./pages/ProjectsListPage";
+import ProjectDetailPage from "./pages/ProjectDetailPage";
 
 export default function App() {
   return (
@@ -33,6 +35,8 @@ export default function App() {
             <Route path="/organizations/:partyId" element={<OrganizationDetailPage />} />
             <Route path="/properties" element={<PropertiesListPage />} />
             <Route path="/properties/:propertyId" element={<PropertyDetailPage />} />
+            <Route path="/projects" element={<ProjectsListPage />} />
+            <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

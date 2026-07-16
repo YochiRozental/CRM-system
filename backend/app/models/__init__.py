@@ -3,6 +3,7 @@ autogenerate and by tests that create tables directly) always sees the
 full schema, regardless of which module happens to be imported first."""
 from app.models.audit import AuditEvent
 from app.models.lead import Campaign, Lead
+from app.models.project import Project
 from app.models.party import (
     CustomerProfile,
     Organization,
@@ -19,6 +20,7 @@ __all__ = [
     "AuditEvent",
     "Campaign",
     "Lead",
+    "Project",
     "CustomerProfile",
     "Organization",
     "Party",
