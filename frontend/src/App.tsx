@@ -3,6 +3,7 @@ import { ThemeProvider, CssBaseline } from "@mui/material";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { rtlCache } from "./theme";
 import { theme } from "./theme";
+import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
 import WorkBoardPage from "./pages/WorkBoardPage";
 import LeadsListPage from "./pages/LeadsListPage";
@@ -27,20 +28,22 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/" element={<WorkBoardPage />} />
-            <Route path="/leads" element={<LeadsListPage />} />
-            <Route path="/leads/new" element={<LeadCreatePage />} />
-            <Route path="/leads/:leadId" element={<LeadDetailPage />} />
-            <Route path="/customers" element={<CustomersListPage />} />
-            <Route path="/customers/:partyId" element={<CustomerDetailPage />} />
-            <Route path="/organizations" element={<OrganizationsListPage />} />
-            <Route path="/organizations/:partyId" element={<OrganizationDetailPage />} />
-            <Route path="/properties" element={<PropertiesListPage />} />
-            <Route path="/properties/:propertyId" element={<PropertyDetailPage />} />
-            <Route path="/projects" element={<ProjectsListPage />} />
-            <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
-            <Route path="/task-templates" element={<TaskTemplatesPage />} />
-            <Route path="/users" element={<UsersManagementPage />} />
+            <Route element={<Layout />}>
+              <Route path="/" element={<WorkBoardPage />} />
+              <Route path="/leads" element={<LeadsListPage />} />
+              <Route path="/leads/new" element={<LeadCreatePage />} />
+              <Route path="/leads/:leadId" element={<LeadDetailPage />} />
+              <Route path="/customers" element={<CustomersListPage />} />
+              <Route path="/customers/:partyId" element={<CustomerDetailPage />} />
+              <Route path="/organizations" element={<OrganizationsListPage />} />
+              <Route path="/organizations/:partyId" element={<OrganizationDetailPage />} />
+              <Route path="/properties" element={<PropertiesListPage />} />
+              <Route path="/properties/:propertyId" element={<PropertyDetailPage />} />
+              <Route path="/projects" element={<ProjectsListPage />} />
+              <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+              <Route path="/task-templates" element={<TaskTemplatesPage />} />
+              <Route path="/users" element={<UsersManagementPage />} />
+            </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

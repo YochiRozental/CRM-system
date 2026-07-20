@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  AppBar,
-  Toolbar,
   Typography,
   Box,
   Container,
@@ -24,7 +21,6 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import TodayIcon from "@mui/icons-material/Today";
 import AddIcon from "@mui/icons-material/Add";
-import { fetchCurrentUser, clearTokens, type CurrentUser } from "../api/client";
 import { getWorkBoard, createMeeting, type CalendarItem } from "../api/calendar";
 import { updateTaskStatus, TASK_STATUS_LABELS } from "../api/mod003";
 
@@ -57,8 +53,6 @@ function buildMonthMatrix(year: number, month: number): Date[][] {
 }
 
 export default function WorkBoardPage() {
-  const navigate = useNavigate();
-  const [user, setUser] = useState<CurrentUser | null>(null);
   const [viewYear, setViewYear] = useState(() => new Date().getFullYear());
   const [viewMonth, setViewMonth] = useState(() => new Date().getMonth());
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()));
@@ -81,12 +75,6 @@ export default function WorkBoardPage() {
       .then(setItems)
       .catch(() => setError(true));
   }, [weeks]);
-
-  useEffect(() => {
-    fetchCurrentUser()
-      .then(setUser)
-      .catch(() => navigate("/login"));
-  }, [navigate]);
 
   useEffect(() => {
     load();
@@ -149,53 +137,14 @@ export default function WorkBoardPage() {
     load();
   }
 
-  function handleLogout() {
-    clearTokens();
-    navigate("/login");
-  }
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
-      <AppBar position="static" color="primary" elevation={0}>
-        <Toolbar sx={{ flexWrap: "wrap", gap: 1 }}>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 700 }}>
-            ARION — לוח עבודה
-          </Typography>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
-            <Button size="small" color="inherit" variant="outlined" onClick={() => navigate("/leads")}>
-              לידים
-            </Button>
-            <Button size="small" color="inherit" variant="outlined" onClick={() => navigate("/customers")}>
-              לקוחות
-            </Button>
-            <Button size="small" color="inherit" variant="outlined" onClick={() => navigate("/organizations")}>
-              ארגונים
-            </Button>
-            <Button size="small" color="inherit" variant="outlined" onClick={() => navigate("/properties")}>
-              נכסים
-            </Button>
-            <Button size="small" color="inherit" variant="outlined" onClick={() => navigate("/projects")}>
-              פרויקטים
-            </Button>
-            <Button size="small" color="inherit" variant="outlined" onClick={() => navigate("/task-templates")}>
-              תבניות
-            </Button>
-            <Button size="small" color="inherit" variant="outlined" onClick={() => navigate("/users")}>
-              משתמשים
-            </Button>
-          </Stack>
-          {user && (
-            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-              <Typography variant="body2">{user.name}</Typography>
-              <Button size="small" color="inherit" onClick={handleLogout}>
-                התנתקות
-              </Button>
-            </Stack>
-          )}
-        </Toolbar>
-      </AppBar>
+    <Box>
+      <Container sx={{ py: 3 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>
+          לוח עבודה
+        </Typography>
 
-      <Container sx={{ mt: 3 }}>
         {error && <Typography color="error">שגיאה בטעינת לוח העבודה</Typography>}
 
         <Paper sx={{ p: 2, mb: 3 }}>
