@@ -28,14 +28,14 @@ import { fetchCurrentUser, clearTokens, type CurrentUser } from "../api/client";
 const SIDEBAR_WIDTH = 224;
 
 const NAV_ITEMS = [
-  { path: "/", label: "לוח עבודה", icon: <CalendarMonthIcon /> },
-  { path: "/leads", label: "לידים", icon: <PersonSearchIcon /> },
-  { path: "/customers", label: "לקוחות", icon: <PeopleIcon /> },
-  { path: "/organizations", label: "ארגונים", icon: <ApartmentIcon /> },
-  { path: "/properties", label: "נכסים", icon: <HomeWorkIcon /> },
-  { path: "/projects", label: "פרויקטים", icon: <WorkIcon /> },
-  { path: "/task-templates", label: "תבניות משימות", icon: <ChecklistIcon /> },
-  { path: "/users", label: "ניהול משתמשים", icon: <ManageAccountsIcon /> },
+  { path: "/", label: "לוח עבודה", icon: <CalendarMonthIcon />, managerOnly: false },
+  { path: "/leads", label: "לידים", icon: <PersonSearchIcon />, managerOnly: false },
+  { path: "/customers", label: "לקוחות", icon: <PeopleIcon />, managerOnly: false },
+  { path: "/organizations", label: "ארגונים", icon: <ApartmentIcon />, managerOnly: false },
+  { path: "/properties", label: "נכסים", icon: <HomeWorkIcon />, managerOnly: false },
+  { path: "/projects", label: "פרויקטים", icon: <WorkIcon />, managerOnly: false },
+  { path: "/task-templates", label: "תבניות משימות", icon: <ChecklistIcon />, managerOnly: false },
+  { path: "/users", label: "ניהול משתמשים", icon: <ManageAccountsIcon />, managerOnly: true },
 ];
 
 function isActive(currentPath: string, itemPath: string): boolean {
@@ -64,7 +64,7 @@ export default function Layout() {
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
       <Drawer
         variant="permanent"
-        anchor="right"
+        anchor="left"
         sx={{
           width: SIDEBAR_WIDTH,
           flexShrink: 0,
@@ -89,7 +89,7 @@ export default function Layout() {
         <Divider sx={{ borderColor: "rgba(255,255,255,0.15)" }} />
 
         <List sx={{ flexGrow: 1, py: 1 }}>
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => !item.managerOnly || user?.can_manage_users).map((item) => {
             const active = isActive(location.pathname, item.path);
             return (
               <ListItemButton

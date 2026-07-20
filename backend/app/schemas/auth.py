@@ -24,6 +24,7 @@ class UserRead(BaseModel):
     email: str
     is_active: bool
     role_name: str | None = None
+    can_manage_users: bool = False
 
     model_config = {"from_attributes": True}
 

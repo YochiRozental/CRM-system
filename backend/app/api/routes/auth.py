@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
 from app.permissions.dependencies import get_current_user
+from app.permissions.service import user_can_view_all
 from app.schemas.auth import LoginRequest, RefreshRequest, TokenPair, UserRead
 from app.services.auth_service import (
     AuthenticationError,
@@ -37,11 +38,14 @@ def refresh(payload: RefreshRequest, db: Session = Depends(get_db)) -> TokenPair
 
 
 @router.get("/me", response_model=UserRead)
-def me(current_user: User = Depends(get_current_user)) -> UserRead:
+def me(
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> UserRead:
     return UserRead(
         id=current_user.id,
         name=current_user.name,
         email=current_user.email_raw,
         is_active=current_user.is_active,
         role_name=current_user.role.name if current_user.role else None,
+        can_manage_users=user_can_view_all(db, user=current_user),
     )

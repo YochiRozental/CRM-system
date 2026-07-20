@@ -90,6 +90,7 @@ export interface CurrentUser {
   email: string;
   is_active: boolean;
   role_name: string | null;
+  can_manage_users: boolean;
 }
 
 export async function login(email: string, password: string) {
