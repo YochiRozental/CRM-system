@@ -13,6 +13,8 @@ COPY pyproject.toml ./
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY pre_deploy.sh ./
+RUN chmod +x pre_deploy.sh
 
 RUN pip install --no-cache-dir -e ".[dev]"
 
