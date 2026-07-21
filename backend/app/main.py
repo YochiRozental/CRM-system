@@ -12,6 +12,7 @@ from app.api.routes import (
     meetings,
     organizations,
     parties,
+    preferences,
     projects,
     properties,
     relationships,
@@ -58,6 +59,7 @@ app.include_router(task_templates.router)
 app.include_router(timeline.router)
 app.include_router(meetings.router)
 app.include_router(calendar.router)
+app.include_router(preferences.router)
 app.include_router(users.router)
 
 

@@ -16,13 +16,23 @@ import {
   DialogContent,
   DialogActions,
   TextField,
+  FormControlLabel,
+  Select,
+  MenuItem,
+  Divider,
 } from "@mui/material";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import TodayIcon from "@mui/icons-material/Today";
 import AddIcon from "@mui/icons-material/Add";
+import SettingsIcon from "@mui/icons-material/Settings";
 import { getWorkBoard, createMeeting, type CalendarItem } from "../api/calendar";
 import { updateTaskStatus, TASK_STATUS_LABELS } from "../api/mod003";
+import {
+  getWorkBoardPreferences,
+  updateWorkBoardPreferences,
+  type WorkBoardPreferences,
+} from "../api/preferences";
 
 const WEEKDAY_LABELS = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
 const MONTH_LABELS = [
@@ -65,6 +75,13 @@ export default function WorkBoardPage() {
   const [meetingStartTime, setMeetingStartTime] = useState("10:00");
   const [meetingEndTime, setMeetingEndTime] = useState("11:00");
   const [meetingLocation, setMeetingLocation] = useState("");
+
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [prefs, setPrefs] = useState<WorkBoardPreferences | null>(null);
+
+  useEffect(() => {
+    getWorkBoardPreferences().then(setPrefs);
+  }, []);
 
   const weeks = useMemo(() => buildMonthMatrix(viewYear, viewMonth), [viewYear, viewMonth]);
 
@@ -116,6 +133,12 @@ export default function WorkBoardPage() {
     load();
   }
 
+  async function savePreferences(patch: Partial<WorkBoardPreferences>) {
+    const updated = await updateWorkBoardPreferences(patch);
+    setPrefs(updated);
+    load();
+  }
+
   function openMeetingDialog() {
     setMeetingTitle("");
     setMeetingDate(selectedDate);
@@ -163,9 +186,14 @@ export default function WorkBoardPage() {
                 היום
               </Button>
             </Stack>
-            <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={openMeetingDialog}>
-              פגישה חדשה
-            </Button>
+            <Stack direction="row" spacing={1}>
+              <IconButton onClick={() => setSettingsOpen(true)}>
+                <SettingsIcon />
+              </IconButton>
+              <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={openMeetingDialog}>
+                פגישה חדשה
+              </Button>
+            </Stack>
           </Stack>
 
           <Box sx={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 0.5 }}>
@@ -207,7 +235,12 @@ export default function WorkBoardPage() {
                             width: 6,
                             height: 6,
                             borderRadius: "50%",
-                            bgcolor: it.item_type === "meeting" ? "secondary.main" : "success.main",
+                            bgcolor:
+                              it.item_type === "meeting"
+                                ? "secondary.main"
+                                : it.item_type === "lead"
+                                  ? "warning.main"
+                                  : "success.main",
                           }}
                         />
                       ))}
@@ -243,7 +276,7 @@ export default function WorkBoardPage() {
                       sx={item.status === "done" ? { textDecoration: "line-through", opacity: 0.6 } : undefined}
                     />
                   </>
-                ) : (
+                ) : item.item_type === "meeting" ? (
                   <ListItemText
                     primary={item.title}
                     secondary={[
@@ -256,6 +289,8 @@ export default function WorkBoardPage() {
                       .filter(Boolean)
                       .join(" · ")}
                   />
+                ) : (
+                  <ListItemText primary={item.title} secondary={`ליד · ${item.status ?? ""}`} />
                 )}
               </ListItem>
             ))}
@@ -311,6 +346,96 @@ export default function WorkBoardPage() {
           <Button variant="contained" onClick={handleCreateMeeting} disabled={!meetingTitle.trim()}>
             צור פגישה
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>הגדרות לוח עבודה</DialogTitle>
+        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <Typography variant="body2" color="text.secondary">
+            בחרי אילו נתונים יופיעו בלוח שלך, ולפי איזה תאריך הם ימוקמו.
+          </Typography>
+
+          {prefs && (
+            <>
+              <Divider />
+
+              <Stack spacing={1}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={prefs.show_tasks}
+                      onChange={(e) => savePreferences({ show_tasks: e.target.checked })}
+                    />
+                  }
+                  label="הצג משימות"
+                />
+                {prefs.show_tasks && (
+                  <Box sx={{ pr: 4 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      מיקום לפי:
+                    </Typography>
+                    <Select
+                      size="small"
+                      fullWidth
+                      value={prefs.task_date_field}
+                      onChange={(e) => savePreferences({ task_date_field: e.target.value as "due_date" | "created_at" })}
+                    >
+                      <MenuItem value="due_date">תאריך יעד</MenuItem>
+                      <MenuItem value="created_at">תאריך יצירה</MenuItem>
+                    </Select>
+                  </Box>
+                )}
+              </Stack>
+
+              <Divider />
+
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={prefs.show_meetings}
+                    onChange={(e) => savePreferences({ show_meetings: e.target.checked })}
+                  />
+                }
+                label="הצג פגישות"
+              />
+
+              <Divider />
+
+              <Stack spacing={1}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={prefs.show_leads}
+                      onChange={(e) => savePreferences({ show_leads: e.target.checked })}
+                    />
+                  }
+                  label="הצג לידים"
+                />
+                {prefs.show_leads && (
+                  <Box sx={{ pr: 4 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      מיקום לפי:
+                    </Typography>
+                    <Select
+                      size="small"
+                      fullWidth
+                      value={prefs.lead_date_field}
+                      onChange={(e) =>
+                        savePreferences({ lead_date_field: e.target.value as "reminder_date" | "created_at" })
+                      }
+                    >
+                      <MenuItem value="reminder_date">תאריך תזכורת</MenuItem>
+                      <MenuItem value="created_at">תאריך פתיחה</MenuItem>
+                    </Select>
+                  </Box>
+                )}
+              </Stack>
+            </>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSettingsOpen(false)}>סגור</Button>
         </DialogActions>
       </Dialog>
     </Box>

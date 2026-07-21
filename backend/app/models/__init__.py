@@ -17,6 +17,7 @@ from app.models.property import PartyPropertyLink, ProjectPropertyLink, Property
 from app.models.task_template import TaskTemplate, TaskTemplateItem
 from app.models.timeline import Task, TimelineEvent
 from app.models.user import Permission, Role, RolePermission, User
+from app.models.work_board_preference import WorkBoardPreference
 
 __all__ = [
     "AuditEvent",
@@ -41,4 +42,5 @@ __all__ = [
     "Role",
     "RolePermission",
     "User",
+    "WorkBoardPreference",
 ]

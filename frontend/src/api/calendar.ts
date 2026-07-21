@@ -50,7 +50,7 @@ export async function updateMeeting(
 
 export interface CalendarItem {
   id: string;
-  item_type: "task" | "meeting";
+  item_type: "task" | "meeting" | "lead";
   title: string;
   date: string;
   start_time: string | null;

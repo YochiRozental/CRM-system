@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.timeline import Task
@@ -42,4 +42,22 @@ class TaskRepository(BaseRepository[Task]):
         if assigned_user_id:
             stmt = stmt.where(Task.assigned_user_id == assigned_user_id)
         stmt = stmt.order_by(Task.due_date.asc())
+        return list(self.db.execute(stmt).scalars().all())
+
+    def list_by_date_field_in_range(
+        self, *, date_field: str, start_date, end_date, assigned_user_id=None
+    ) -> list[Task]:
+        """date_field is either 'due_date' (a Date column) or 'created_at'
+        (a DateTime column)."""
+        stmt = select(Task).where(Task.archived_at.is_(None))
+        if date_field == "due_date":
+            stmt = stmt.where(
+                Task.due_date.is_not(None), Task.due_date >= start_date, Task.due_date <= end_date
+            )
+        else:
+            stmt = stmt.where(
+                func.date(Task.created_at) >= start_date, func.date(Task.created_at) <= end_date
+            )
+        if assigned_user_id:
+            stmt = stmt.where(Task.assigned_user_id == assigned_user_id)
         return list(self.db.execute(stmt).scalars().all())

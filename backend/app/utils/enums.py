@@ -82,6 +82,16 @@ class PrimaryContextType(str, enum.Enum):
     PROJECT = "project"  # reserved for MOD-003, not yet used
 
 
+class TaskDateField(str, enum.Enum):
+    DUE_DATE = "due_date"
+    CREATED_AT = "created_at"
+
+
+class LeadDateField(str, enum.Enum):
+    REMINDER_DATE = "reminder_date"
+    CREATED_AT = "created_at"
+
+
 class ActorType(str, enum.Enum):
     USER = "user"
     AI_AGENT = "ai_agent"
