@@ -30,6 +30,7 @@ TABLES_IN_TRUNCATE_ORDER = [
     "task_templates",
     "tasks",
     "timeline_events",
+    "payments",
     "projects",
     "party_relationships",
     "party_property_links",
