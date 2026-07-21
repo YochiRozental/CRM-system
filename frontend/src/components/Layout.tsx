@@ -20,6 +20,7 @@ import PeopleIcon from "@mui/icons-material/People";
 import ApartmentIcon from "@mui/icons-material/Apartment";
 import HomeWorkIcon from "@mui/icons-material/HomeWork";
 import WorkIcon from "@mui/icons-material/Work";
+import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import ChecklistIcon from "@mui/icons-material/Checklist";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
   { path: "/organizations", label: "ארגונים", icon: <ApartmentIcon />, managerOnly: false },
   { path: "/properties", label: "נכסים", icon: <HomeWorkIcon />, managerOnly: false },
   { path: "/projects", label: "פרויקטים", icon: <WorkIcon />, managerOnly: false },
+  { path: "/billing", label: "גבייה", icon: <ReceiptLongIcon />, managerOnly: false },
   { path: "/task-templates", label: "תבניות משימות", icon: <ChecklistIcon />, managerOnly: false },
   { path: "/users", label: "ניהול משתמשים", icon: <ManageAccountsIcon />, managerOnly: true },
 ];

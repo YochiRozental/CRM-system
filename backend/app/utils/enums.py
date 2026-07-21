@@ -82,6 +82,11 @@ class PrimaryContextType(str, enum.Enum):
     PROJECT = "project"  # reserved for MOD-003, not yet used
 
 
+class PaymentStatus(str, enum.Enum):
+    OPEN = "open"
+    PAID = "paid"
+
+
 class TaskDateField(str, enum.Enum):
     DUE_DATE = "due_date"
     CREATED_AT = "created_at"
