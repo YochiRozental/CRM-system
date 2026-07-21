@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Typography,
   Box,
@@ -63,6 +64,7 @@ function buildMonthMatrix(year: number, month: number): Date[][] {
 }
 
 export default function WorkBoardPage() {
+  const navigate = useNavigate();
   const [viewYear, setViewYear] = useState(() => new Date().getFullYear());
   const [viewMonth, setViewMonth] = useState(() => new Date().getMonth());
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()));
@@ -190,6 +192,9 @@ export default function WorkBoardPage() {
               <IconButton onClick={() => setSettingsOpen(true)}>
                 <SettingsIcon />
               </IconButton>
+              <Button size="small" variant="outlined" startIcon={<AddIcon />} onClick={() => navigate("/leads/new")}>
+                ליד חדש
+              </Button>
               <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={openMeetingDialog}>
                 פגישה חדשה
               </Button>
