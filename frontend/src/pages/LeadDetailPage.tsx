@@ -36,6 +36,7 @@ import {
 import { listUsers, type UserListItem } from "../api/users";
 import TasksPanel from "../components/TasksPanel";
 import NotesPanel from "../components/NotesPanel";
+import MessagesPanel from "../components/MessagesPanel";
 
 export default function LeadDetailPage() {
   const { leadId } = useParams<{ leadId: string }>();
@@ -228,8 +229,12 @@ export default function LeadDetailPage() {
               <TasksPanel context={{ lead_id: lead.id, party_id: lead.party_id }} primaryContextType="lead" />
             </Paper>
 
-            <Paper sx={{ p: 3 }}>
+            <Paper sx={{ p: 3, mb: 3 }}>
               <NotesPanel context={{ lead_id: lead.id }} primaryContextType="lead" />
+            </Paper>
+
+            <Paper sx={{ p: 3 }}>
+              <MessagesPanel leadId={lead.id} />
             </Paper>
           </>
         )}

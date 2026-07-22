@@ -8,6 +8,7 @@ from app.api.routes import (
     calendar,
     customers,
     health,
+    lead_messages,
     leads,
     meetings,
     organizations,
@@ -49,6 +50,7 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(leads.router)
+app.include_router(lead_messages.router)
 app.include_router(customers.router)
 app.include_router(parties.router)
 app.include_router(organizations.router)
